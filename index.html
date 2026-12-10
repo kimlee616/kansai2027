@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kansai 2027 互動式行程表</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8f6f2;
+      --surface: #ffffff;
+      --surface-subtle: #f3efe9;
+      --surface-hover: #f9f6f1;
+      --border: #e6dfd5;
+      --border-strong: #d5cabd;
+      --text: #1f2429;
+      --text-secondary: #5a6470;
+      --text-muted: #848e99;
+      --accent: #b84a32;
+      --accent-soft: #fdf1ee;
+      --accent-border: #f0cbc2;
+      --indigo: #2c4e6c;
+      --indigo-soft: #eef4f8;
+      --matcha: #3b6b52;
+      --matcha-soft: #edf6f1;
+      --amber: #9a6518;
+      --amber-soft: #fdf6e9;
+      --shadow-sm: 0 1px 2px rgba(31, 36, 41, 0.04);
+      --shadow-md: 0 6px 20px rgba(31, 36, 41, 0.06);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 80px;
+    }
+
+    a {
+      color: var(--indigo);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #24384d 0%, #314b63 55%, #475866 100%);
+      color: #fff;
+      padding: 40px 20px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 20%, rgba(236, 168, 148, 0.18), transparent 45%),
+                  radial-gradient(circle at 12% 90%, rgba(255, 255, 255, 0.08), transparent 40%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: clamp(1.75rem, 3.6vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .hero-sub {
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 0.95rem;
+    }
+
+    .doc-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: background var(--transition);
+      white-space: nowrap;
+    }
+
+    .doc-link-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+      text-decoration: none;
+    }
+
+    /* Summary Strip */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .summary-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      backdrop-filter: blur(6px);
+    }
+
+    .summary-label {
+      font-size: 0.74rem;
+      color: rgba(255, 255, 255, 0.72);
+      margin-bottom: 2px;
+    }
+
+    .summary-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    /* Sticky Controls Bar */
+    .controls-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(248, 246, 242, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .controls {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .day-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .day-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(44, 78, 108, 0.22);
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 920px;
+      margin: 28px auto 0;
+      padding: 0 20px;
+    }
+
+    /* Day Section */
+    .day-section {
+      margin-bottom: 36px;
+    }
+
+    .day-section.hidden {
+      display: none;
+    }
+
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .day-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .day-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .day-title {
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .day-date {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .day-toggle-btn {
+      background: transparent;
+      border: none;
+      color: var(--indigo);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-family: inherit;
+    }
+
+    .day-toggle-btn:hover {
+      background: var(--indigo-soft);
+    }
+
+    /* Timeline List */
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 18px;
+      bottom: 18px;
+      width: 2px;
+      background: var(--border);
+      border-radius: 2px;
+    }
+
+    /* Stop Card (Expandable) */
+    .stop-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .stop-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stop-card::before {
+      content: "";
+      position: absolute;
+      left: -22px;
+      top: 22px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 3px solid var(--indigo);
+      z-index: 2;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .stop-card.is-open::before {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .stop-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .stop-header.static-header {
+      cursor: default;
+    }
+
+    .stop-header-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .stop-meta-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .time-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .cost-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--amber);
+      background: var(--amber-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .bullet-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--matcha);
+      background: var(--matcha-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .stop-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stop-icon {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .stop-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stop-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      flex-shrink: 0;
+      transition: transform var(--transition), background var(--transition), color var(--transition);
+      margin-top: 2px;
+    }
+
+    .stop-card.is-open > .stop-header .chevron {
+      transform: rotate(180deg);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Smooth Accordion Wrapper */
+    .accordion-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .is-open > .accordion-body {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .stop-content {
+      padding: 0 18px 18px;
+      border-top: 1px dashed var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Info Chips Row */
+    .info-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .info-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .copy-chip {
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+
+    .copy-chip:hover {
+      background: var(--indigo-soft);
+      border-color: #bfd4e6;
+      color: var(--indigo);
+    }
+
+    .copy-tag {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: #fff;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .link-chip {
+      background: var(--indigo-soft);
+      border-color: #cde0ef;
+      color: var(--indigo);
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .link-chip:hover {
+      background: #dceaf5;
+      text-decoration: none;
+    }
+
+    /* Expandable Bullet Points */
+    .bullets-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bullets-heading {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .bullet-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #fcfbf9;
+      overflow: hidden;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .bullet-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .bullet-item.is-open {
+      background: #fff;
+      border-color: var(--accent-border);
+    }
+
+    .bullet-trigger {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .bullet-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .bullet-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      transition: transform var(--transition);
+    }
+
+    .bullet-item.is-open .bullet-dot {
+      transform: scale(1.25);
+    }
+
+    .bullet-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .bullet-chevron {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform var(--transition), color var(--transition);
+    }
+
+    .bullet-item.is-open .bullet-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .bullet-detail {
+      padding: 0 14px 12px 32px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* Transit Route Styling inside Expandable Bullet */
+    .transit-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .transit-steps {
+      list-style: none;
+      position: relative;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .transit-steps::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: #cbd6e2;
+    }
+
+    .transit-steps li {
+      position: relative;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .transit-steps li::before {
+      content: "";
+      position: absolute;
+      left: -15px;
+      top: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--indigo);
+    }
+
+    .transit-steps li.transit-leg::before {
+      background: #fff;
+      border: 2px solid var(--indigo);
+      width: 6px;
+      height: 6px;
+      left: -14px;
+    }
+
+    .transit-leg-text {
+      color: var(--text-secondary);
+      font-size: 0.83rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2429;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .hero {
+        padding: 28px 16px 26px;
+      }
+      .controls {
+        padding: 10px 14px;
+      }
+      .container {
+        padding: 0 14px;
+      }
+      .timeline {
+        padding-left: 18px;
+      }
+      .stop-card::before {
+        left: -16px;
+      }
+      .stop-header {
+        padding: 14px;
+      }
+      .stop-content {
+        padding: 12px 14px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow">🇯🇵 Japan Road Trip · 4 Days</div>
+          <h1>Kansai 2027 互動式行程表</h1>
+          <p class="hero-sub">2027年3月16日 (二) – 3月19日 (五) · 大阪難波 → 城崎溫泉 → 丹波 → 六甲山 → 神戶三田</p>
+        </div>
+        <a
+          class="doc-link-btn"
+          href="https://docs.google.com/document/d/1LTJp_8XPFGfrTMK0AOpxUUzfg6OBOhSIgYEraCCxSLo/edit?tab=t.0"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          📄 開啟原始 Google 文件 ↗
+        </a>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="summary-label">行程日數</div>
+          <div class="summary-value">4 日 3 夜（自駕＋鐵路）</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">已記錄日圓費用</div>
+          <div class="summary-value">¥51,070（含租車 / ETC / 交通）</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">已記錄住宿（$）</div>
+          <div class="summary-value">$4,334.49（城崎＋六甲山）</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">互動操作</div>
+          <div class="summary-value">點擊項目與圓點可展開／收合</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="controls-wrap" aria-label="行程切換與控制">
+    <div class="controls">
+      <div class="day-tabs" role="tablist">
+        <button class="tab-btn active" data-day="all" role="tab" aria-selected="true">全部行程</button>
+        <button class="tab-btn" data-day="day1" role="tab" aria-selected="false">Day 1 · 3/16</button>
+        <button class="tab-btn" data-day="day2" role="tab" aria-selected="false">Day 2 · 3/17</button>
+        <button class="tab-btn" data-day="day3" role="tab" aria-selected="false">Day 3 · 3/18</button>
+        <button class="tab-btn" data-day="day4" role="tab" aria-selected="false">Day 4 · 3/19</button>
+      </div>
+      <div class="action-group">
+        <button class="ctrl-btn" id="expandAllBtn" type="button">＋ 全部展開</button>
+        <button class="ctrl-btn" id="collapseAllBtn" type="button">－ 全部收合</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" id="itineraryRoot"></main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const itineraryData = [
+      {
+        id: "day1",
+        badge: "DAY 1",
+        title: "抵達關西 · 前往大阪難波",
+        date: "2027-03-16 (Tue)",
+        stops: [
+          {
+            time: "3:45pm - 8:20pm",
+            icon: "✈️",
+            title: "UO862 HKG T2 → KIX T1",
+            subtitle: "香港國際機場 T2 起飛，抵達關西國際機場 T1",
+            defaultOpen: false,
+            chips: [],
+            bullets: []
+          },
+          {
+            time: "10:15pm",
+            icon: "🛏️",
+            title: "GRIDS PREMIUM HOTEL OSAKA NAMBA",
+            subtitle: "グリッズプレミアムホテル大阪なんば",
+            cost: "¥11,566",
+            defaultOpen: true,
+            chips: [
+              { type: "link", icon: "📍", label: "Google Maps", url: "https://maps.app.goo.gl/eFWD4cgR9fbKV4VG8" },
+              { type: "info", icon: "💰", label: "住宿費：¥11,566" }
+            ],
+            bullets: [
+              {
+                label: "交通路線：關西機場 T1 → 南海難波（50分 · 970円）",
+                defaultOpen: false,
+                transit: {
+                  summary: [
+                    "発着時間：(21:21)発 → 22:11着",
+                    "所要時間：50分（乗車 43分）",
+                    "乗換回数：0回",
+                    "総額：970円"
+                  ],
+                  steps: [
+                    { text: "■ 関西空港第１ターミナル" },
+                    { text: "徒歩：(21:21) - (21:27)［6分］", leg: true },
+                    { text: "◇ 関西空港（1・2番線発）" },
+                    { text: "［私鉄］南海空港線空港急行（南海難波行）8.8km · 21:27-21:36［9分］· 970円", leg: true },
+                    { text: "◇ 泉佐野 ≪降車不要≫［乗換0分+待ち1分］" },
+                    { text: "［私鉄］南海本線空港急行（南海難波行）34.0km · 21:37-22:11［34分］", leg: true },
+                    { text: "■ 南海難波" }
+                  ],
+                  link: { label: "查看 Jorudan 乘換案內 ↗", url: "https://tiny.jorudan.co.jp/23odp6a" }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "day2",
+        badge: "DAY 2",
+        title: "梅田取車 · 自駕前往城崎溫泉",
+        date: "2027-03-17 (Wed)",
+        stops: [
+          {
+            time: "10:00am",
+            icon: "🚗",
+            title: "取車 @ NISSAN Rent a Car",
+            subtitle: "日産レンタカー 梅田センタービル店（梅田センタービル地下1階）",
+            cost: "¥33,044",
+            defaultOpen: true,
+            chips: [
+              { type: "copy", icon: "🎫", label: "預約號碼", value: "26113001760" },
+              { type: "info", icon: "💰", label: "租車費：¥33,044" },
+              { type: "link", icon: "📍", label: "NISSAN Rent a Car 地圖", url: "https://maps.app.goo.gl/PjtqS2FAMh4YmZ9B8" },
+              { type: "link", icon: "📍", label: "梅田センタービル B1 地圖", url: "https://maps.app.goo.gl/jks5KpJjGeDXGSv48" }
+            ],
+            bullets: [
+              {
+                label: "前往取車交通：なんば → 梅田センタービル店（25分 · 240円）",
+                defaultOpen: false,
+                transit: {
+                  summary: [
+                    "所要時間：約 25mins",
+                    "運賃：240円"
+                  ],
+                  steps: [
+                    { text: "なんば（2番線発）" },
+                    { text: "［地下鉄］大阪メトロ御堂筋線（新大阪行）· 乗車：8分 · 運賃：梅田まで 240円", leg: true },
+                    { text: "梅田（2番線着【出口１】）" },
+                    { text: "徒歩 11分", leg: true },
+                    { text: "日産レンタカー梅田センタービル店" }
+                  ],
+                  link: { label: "查看 Jorudan 乘換案內 ↗", url: "https://tiny.jorudan.co.jp/24JNzWj" }
+                }
+              }
+            ]
+          },
+          {
+            time: "1:30pm",
+            icon: "♨️",
+            title: "城崎溫泉",
+            subtitle: "停車：APパーク城崎",
+            cost: "ETC ¥3,080",
+            defaultOpen: true,
+            chips: [
+              { type: "link", icon: "🅿️", label: "APパーク城崎", url: "https://maps.app.goo.gl/t4KcKYhipBzBc6fc7" },
+              { type: "copy", icon: "🔰", label: "Mapcode", value: "428 743 720*51" },
+              { type: "info", icon: "💰", label: "ETC：¥3,080" }
+            ],
+            bullets: [
+              {
+                label: "車程時間預估",
+                detail: "2.5hr - 3hr drive（從梅田出發前往城崎溫泉）",
+                defaultOpen: false
+              },
+              {
+                label: "中途休息站建議：西紀服務區 (SA)",
+                detail: "can stop at 西紀服務區 (SA) 1hr away from starting point",
+                defaultOpen: false
+              }
+            ]
+          },
+          {
+            time: "2:30pm - 4:00pm",
+            icon: "🛍️",
+            title: "walk around 城崎溫泉街（南柳通り）",
+            subtitle: "漫步城崎溫泉街與南柳通",
+            defaultOpen: false,
+            chips: [],
+            bullets: []
+          },
+          {
+            time: "4:00pm",
+            icon: "🛏️",
+            title: "大江戸温泉物語Premium きのさき",
+            subtitle: "城崎溫泉住宿 Check-in",
+            cost: "$1552.12",
+            defaultOpen: true,
+            chips: [
+              { type: "link", icon: "📍", label: "Google Maps", url: "https://maps.app.goo.gl/QoB3MNHyt8JwrKWW8" },
+              { type: "copy", icon: "🔰", label: "Mapcode", value: "428 773 161*03" },
+              { type: "info", icon: "💰", label: "住宿費：$1552.12" }
+            ],
+            bullets: [
+              {
+                label: "晚間活動安排",
+                detail: "Go to 外湯 after dinner",
+                defaultOpen: false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "day3",
+        badge: "DAY 3",
+        title: "玄武洞公園 · 丹波美食 · 六甲山住宿",
+        date: "2027-03-18 (Thu)",
+        stops: [
+          {
+            time: "11:00am - 12:00pm",
+            icon: "⛰️",
+            title: "玄武洞公園",
+            subtitle: "7 mins drive",
+            defaultOpen: true,
+            chips: [
+              { type: "link", icon: "📍", label: "Google Maps", url: "https://maps.app.goo.gl/2jgaZWd34LWGN4pbA" },
+              { type: "copy", icon: "🔰", label: "Mapcode", value: "428 621 383*26" }
+            ],
+            bullets: []
+          },
+          {
+            time: "12:00pm - 1:20pm",
+            icon: "⛽️",
+            title: "道の駅 丹波おばあちゃんの里",
+            subtitle: "丹波公路休息站午餐與小吃",
+            cost: "ETC ¥500",
+            defaultOpen: true,
+            chips: [
+              { type: "link", icon: "📍", label: "Google Maps", url: "https://maps.app.goo.gl/V8CjQNt5AwncApvg7" },
+              { type: "copy", icon: "🔰", label: "Mapcode", value: "165 284 489*51" },
+              { type: "info", icon: "💰", label: "ETC：¥500" }
+            ],
+            bullets: [
+              {
+                label: "必吃鹹食",
+                detail: "美食街提供丹波黑豆烏龍麵／蕎麥麵、丹波赤雞唐揚定食，以及高見牛相關丼飯等在地料理。",
+                defaultOpen: false
+              },
+              {
+                label: "必吃甜品與小吃",
+                detail: "不少旅客會點黑豆可樂餅、黑豆麵包，以及以在地乳製品與黑豆黃豆粉製作的義式冰淇淋或田舍紅豆湯。",
+                defaultOpen: false
+              }
+            ]
+          },
+          {
+            time: "2:00pm - 3:00pm",
+            icon: "🛏️",
+            title: "Nature Live Rokko",
+            subtitle: "六甲山住宿 Check-in",
+            cost: "$2782.37 · ETC ¥1670",
+            defaultOpen: true,
+            chips: [
+              { type: "copy", icon: "🔰", label: "Mapcode", value: "12 612 352*88" },
+              { type: "info", icon: "💰", label: "ETC：¥1,670" },
+              { type: "info", icon: "💰", label: "住宿費：$2782.37" }
+            ],
+            bullets: []
+          }
+        ]
+      },
+      {
+        id: "day4",
+        badge: "DAY 4",
+        title: "退房 · 神戶三田購物",
+        date: "2027-03-19 (Fri)",
+        stops: [
+          {
+            time: "11:00am",
+            icon: "🔑",
+            title: "Checkout",
+            subtitle: "辦理退房手續",
+            defaultOpen: false,
+            chips: [],
+            bullets: []
+          },
+          {
+            time: "行程焦點",
+            icon: "🛍️",
+            title: "神戶三田Premium Outlets",
+            subtitle: "購物行程",
+            defaultOpen: false,
+            chips: [],
+            bullets: []
+          }
+        ]
+      }
+    ];
+
+    const chevronSvg = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    `;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderTransit(transit) {
+      const summaryHtml = transit.summary
+        .map((item) => `<span>${escapeHtml(item)}</span>`)
+        .join("<span>·</span>");
+
+      const stepsHtml = transit.steps
+        .map(
+          (step) => `
+            <li class="${step.leg ? "transit-leg" : ""}">
+              <span class="${step.leg ? "transit-leg-text" : ""}">${escapeHtml(step.text)}</span>
+            </li>
+          `
+        )
+        .join("");
+
+      const linkHtml = transit.link
+        ? `<a class="info-chip link-chip" href="${escapeHtml(transit.link.url)}" target="_blank" rel="noopener noreferrer">🚆 ${escapeHtml(transit.link.label)}</a>`
+        : "";
+
+      return `
+        <div class="transit-summary">${summaryHtml}</div>
+        <ul class="transit-steps">${stepsHtml}</ul>
+        ${linkHtml}
+      `;
+    }
+
+    function renderBullet(bullet) {
+      const contentHtml = bullet.transit
+        ? renderTransit(bullet.transit)
+        : `<p>${escapeHtml(bullet.detail)}</p>`;
+
+      return `
+        <div class="bullet-item ${bullet.defaultOpen ? "is-open" : ""}" data-collapsible="bullet">
+          <button class="bullet-trigger" type="button" aria-expanded="${bullet.defaultOpen ? "true" : "false"}">
+            <span class="bullet-trigger-left">
+              <span class="bullet-dot" aria-hidden="true"></span>
+              <span class="bullet-label">${escapeHtml(bullet.label)}</span>
+            </span>
+            <span class="bullet-chevron">${chevronSvg}</span>
+          </button>
+          <div class="accordion-body">
+            <div class="accordion-inner">
+              <div class="bullet-detail">${contentHtml}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChip(chip) {
+      if (chip.type === "link") {
+        return `
+          <a class="info-chip link-chip" href="${escapeHtml(chip.url)}" target="_blank" rel="noopener noreferrer">
+            <span>${chip.icon}</span>
+            <span>${escapeHtml(chip.label)} ↗</span>
+          </a>
+        `;
+      }
+      if (chip.type === "copy") {
+        return `
+          <button class="info-chip copy-chip" type="button" data-copy="${escapeHtml(chip.value)}" title="點擊複製 ${escapeHtml(chip.value)}">
+            <span>${chip.icon}</span>
+            <span>${escapeHtml(chip.label)}：<strong>${escapeHtml(chip.value)}</strong></span>
+            <span class="copy-tag">複製</span>
+          </button>
+        `;
+      }
+      return `
+        <span class="info-chip">
+          <span>${chip.icon}</span>
+          <span>${escapeHtml(chip.label)}</span>
+        </span>
+      `;
+    }
+
+    function renderStop(stop) {
+      const hasBody = (stop.chips && stop.chips.length > 0) || (stop.bullets && stop.bullets.length > 0);
+      const bulletCount = stop.bullets ? stop.bullets.length : 0;
+
+      const metaHtml = `
+        <div class="stop-meta-top">
+          ${stop.time ? `<span class="time-pill">🕓 ${escapeHtml(stop.time)}</span>` : ""}
+          ${stop.cost ? `<span class="cost-pill">💰 ${escapeHtml(stop.cost)}</span>` : ""}
+          ${bulletCount > 0 ? `<span class="bullet-count-pill">● ${bulletCount} 項可展開細項</span>` : ""}
+        </div>
+      `;
+
+      if (!hasBody) {
+        return `
+          <article class="stop-card">
+            <div class="stop-header static-header">
+              <div class="stop-header-main">
+                ${metaHtml}
+                <div class="stop-title-row">
+                  <span class="stop-icon">${stop.icon}</span>
+                  <h3 class="stop-title">${escapeHtml(stop.title)}</h3>
+                </div>
+                ${stop.subtitle ? `<p class="stop-subtitle">${escapeHtml(stop.subtitle)}</p>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      const chipsHtml = stop.chips.length
+        ? `<div class="info-grid">${stop.chips.map(renderChip).join("")}</div>`
+        : "";
+
+      const bulletsHtml = stop.bullets.length
+        ? `
+          <div class="bullets-wrap">
+            <div class="bullets-heading">詳細項目（點擊展開／收合）</div>
+            ${stop.bullets.map(renderBullet).join("")}
+          </div>
+        `
+        : "";
+
+      return `
+        <article class="stop-card ${stop.defaultOpen ? "is-open" : ""}" data-collapsible="stop">
+          <button class="stop-header" type="button" aria-expanded="${stop.defaultOpen ? "true" : "false"}">
+            <div class="stop-header-main">
+              ${metaHtml}
+              <div class="stop-title-row">
+                <span class="stop-icon">${stop.icon}</span>
+                <h3 class="stop-title">${escapeHtml(stop.title)}</h3>
+              </div>
+              ${stop.subtitle ? `<p class="stop-subtitle">${escapeHtml(stop.subtitle)}</p>` : ""}
+            </div>
+            <span class="chevron">${chevronSvg}</span>
+          </button>
+          <div class="accordion-body">
+            <div class="accordion-inner">
+              <div class="stop-content">
+                ${chipsHtml}
+                ${bulletsHtml}
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAll() {
+      const root = document.getElementById("itineraryRoot");
+      root.innerHTML = itineraryData
+        .map(
+          (day) => `
+            <section class="day-section" id="${day.id}" data-day-section="${day.id}">
+              <div class="day-header">
+                <div class="day-title-group">
+                  <span class="day-badge">${escapeHtml(day.badge)}</span>
+                  <h2 class="day-title">${escapeHtml(day.title)}</h2>
+                  <span class="day-date">${escapeHtml(day.date)}</span>
+                </div>
+                <button class="day-toggle-btn" type="button" data-toggle-day="${day.id}">展開本日全部</button>
+              </div>
+              <div class="timeline">
+                ${day.stops.map(renderStop).join("")}
+              </div>
+            </section>
+          `
+        )
+        .join("");
+    }
+
+    function setCollapsibleState(el, open) {
+      el.classList.toggle("is-open", open);
+      const btn = el.querySelector(":scope > button");
+      if (btn) btn.setAttribute("aria-expanded", String(open));
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2200);
+    }
+
+    function setupInteractions() {
+      const root = document.getElementById("itineraryRoot");
+
+      root.addEventListener("click", async (e) => {
+        // Copy chip
+        const copyBtn = e.target.closest("[data-copy]");
+        if (copyBtn) {
+          const val = copyBtn.getAttribute("data-copy");
+          try {
+            await navigator.clipboard.writeText(val);
+            showToast(`已複製：${val}`);
+          } catch {
+            showToast(`請手動複製：${val}`);
+          }
+          return;
+        }
+
+        // Bullet expand/collapse
+        const bulletTrigger = e.target.closest(".bullet-trigger");
+        if (bulletTrigger) {
+          const bulletItem = bulletTrigger.closest(".bullet-item");
+          setCollapsibleState(bulletItem, !bulletItem.classList.contains("is-open"));
+          return;
+        }
+
+        // Stop card expand/collapse
+        const stopTrigger = e.target.closest("button.stop-header");
+        if (stopTrigger) {
+          const stopCard = stopTrigger.closest(".stop-card");
+          setCollapsibleState(stopCard, !stopCard.classList.contains("is-open"));
+          return;
+        }
+
+        // Per-day toggle all
+        const dayToggleBtn = e.target.closest("[data-toggle-day]");
+        if (dayToggleBtn) {
+          const dayId = dayToggleBtn.getAttribute("data-toggle-day");
+          const section = document.querySelector(`[data-day-section="${dayId}"]`);
+          const items = section.querySelectorAll("[data-collapsible]");
+          const allOpen = Array.from(items).every((el) => el.classList.contains("is-open"));
+          items.forEach((el) => setCollapsibleState(el, !allOpen));
+          dayToggleBtn.textContent = allOpen ? "展開本日全部" : "收合本日全部";
+        }
+      });
+
+      // Day filter tabs
+      document.querySelectorAll(".tab-btn").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const selected = tab.getAttribute("data-day");
+          document.querySelectorAll(".tab-btn").forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle("active", active);
+            t.setAttribute("aria-selected", String(active));
+          });
+          document.querySelectorAll(".day-section").forEach((sec) => {
+            const show = selected === "all" || sec.getAttribute("data-day-section") === selected;
+            sec.classList.toggle("hidden", !show);
+          });
+        });
+      });
+
+      // Global expand / collapse all
+      document.getElementById("expandAllBtn").addEventListener("click", () => {
+        document.querySelectorAll("[data-collapsible]").forEach((el) => setCollapsibleState(el, true));
+        document.querySelectorAll("[data-toggle-day]").forEach((b) => (b.textContent = "收合本日全部"));
+      });
+
+      document.getElementById("collapseAllBtn").addEventListener("click", () => {
+        document.querySelectorAll("[data-collapsible]").forEach((el) => setCollapsibleState(el, false));
+        document.querySelectorAll("[data-toggle-day]").forEach((b) => (b.textContent = "展開本日全部"));
+      });
+    }
+
+    renderAll();
+    setupInteractions();
+  </script>
+</body>
+</html>
